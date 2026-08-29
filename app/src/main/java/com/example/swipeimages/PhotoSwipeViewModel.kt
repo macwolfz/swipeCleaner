@@ -1,28 +1,38 @@
 package com.example.swipeimages
 
-import android.content.ContentUris
-import android.content.Context
+import android.app.Application
 import android.net.Uri
-import android.provider.MediaStore
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.lifecycle.ViewModel
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-enum class AppScreen { LOADING, NO_PHOTOS, SWIPING, DONE, REVIEW }
+enum class AppScreen { HOME, FOLDER_PICKER, LOADING, NO_PHOTOS, SWIPING, DONE, REVIEW }
 
-class PhotoSwipeViewModel : ViewModel() {
+/** A photo queued to be filed into a category folder, batched so only one system prompt is needed. */
+data class PendingMove(val uri: Uri, val bucket: PhotoBucket)
+
+class PhotoSwipeViewModel(application: Application) : AndroidViewModel(application) {
 
     val photos = mutableStateListOf<Uri>()
     val pendingDelete = mutableStateListOf<Uri>()
+    val pendingMoves = mutableStateListOf<PendingMove>()
+    val allBuckets = mutableStateListOf<PhotoBucket>()
+    val pinnedCategories = mutableStateListOf<PhotoBucket>()
 
     var currentIndex = mutableStateOf(0)
         private set
 
-    var screen = mutableStateOf(AppScreen.LOADING)
+    var screen = mutableStateOf(AppScreen.HOME)
+        private set
+
+    var showOnlyUnseen = mutableStateOf(true)
+        private set
+
+    var selectedBucket = mutableStateOf<PhotoBucket?>(null)
         private set
 
     val currentPhoto: Uri?
@@ -31,10 +41,47 @@ class PhotoSwipeViewModel : ViewModel() {
     val remainingCount: Int
         get() = (photos.size - currentIndex.value).coerceAtLeast(0)
 
-    fun loadPhotos(context: Context) {
+    init {
+        pinnedCategories.addAll(PhotoPrefs.getPinnedCategories(getApplication<Application>()))
+    }
+
+    fun loadHomeData() {
+        viewModelScope.launch {
+            val context = getApplication<Application>()
+            val buckets = withContext(Dispatchers.IO) { queryBuckets(context) }
+            allBuckets.clear()
+            allBuckets.addAll(buckets)
+        }
+    }
+
+    fun openFolderPicker() {
+        screen.value = AppScreen.FOLDER_PICKER
+    }
+
+    fun goHome() {
+        screen.value = AppScreen.HOME
+    }
+
+    fun selectAllPhotos() {
+        selectedBucket.value = null
+        loadPhotos()
+    }
+
+    fun selectFolder(bucket: PhotoBucket) {
+        selectedBucket.value = bucket
+        loadPhotos()
+    }
+
+    fun loadPhotos() {
         screen.value = AppScreen.LOADING
         viewModelScope.launch {
-            val loaded = withContext(Dispatchers.IO) { queryImages(context) }
+            val context = getApplication<Application>()
+            val seenIds = PhotoPrefs.getSeenIds(context)
+            val onlyUnseen = showOnlyUnseen.value
+            val bucketId = selectedBucket.value?.id
+            val loaded = withContext(Dispatchers.IO) {
+                queryImages(context, bucketId).filter { uri -> !onlyUnseen || idOf(uri) !in seenIds }
+            }
             photos.clear()
             photos.addAll(loaded)
             currentIndex.value = 0
@@ -43,20 +90,19 @@ class PhotoSwipeViewModel : ViewModel() {
         }
     }
 
-    private fun queryImages(context: Context): List<Uri> {
-        val result = mutableListOf<Uri>()
-        val collection = MediaStore.Images.Media.EXTERNAL_CONTENT_URI
-        val projection = arrayOf(MediaStore.Images.Media._ID)
-        val sortOrder = "${MediaStore.Images.Media.DATE_ADDED} DESC"
-
-        context.contentResolver.query(collection, projection, null, null, sortOrder)?.use { cursor ->
-            val idColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media._ID)
-            while (cursor.moveToNext()) {
-                result.add(ContentUris.withAppendedId(collection, cursor.getLong(idColumn)))
-            }
-        }
-        return result
+    fun setShowOnlyUnseen(value: Boolean) {
+        showOnlyUnseen.value = value
+        loadPhotos()
     }
+
+    fun setPinnedCategories(categories: List<PhotoBucket>) {
+        val capped = categories.take(3)
+        pinnedCategories.clear()
+        pinnedCategories.addAll(capped)
+        PhotoPrefs.savePinnedCategories(getApplication<Application>(), capped)
+    }
+
+    private fun idOf(uri: Uri): String = uri.lastPathSegment ?: uri.toString()
 
     fun keepCurrent() = advance()
 
@@ -65,7 +111,18 @@ class PhotoSwipeViewModel : ViewModel() {
         advance()
     }
 
+    /** Queues the current photo to be filed into [bucket], marks it kept/seen, and advances. */
+    fun queueCategoryMove(bucket: PhotoBucket) {
+        currentPhoto?.let { pendingMoves.add(PendingMove(it, bucket)) }
+        advance()
+    }
+
+    fun clearPendingMoves(moved: List<PendingMove>) {
+        pendingMoves.removeAll(moved.toSet())
+    }
+
     private fun advance() {
+        currentPhoto?.let { PhotoPrefs.markSeen(getApplication<Application>(), idOf(it)) }
         if (currentIndex.value < photos.size - 1) {
             currentIndex.value += 1
         } else {

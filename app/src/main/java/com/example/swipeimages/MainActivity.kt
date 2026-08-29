@@ -2,6 +2,7 @@ package com.example.swipeimages
 
 import android.Manifest
 import android.app.Activity
+import android.content.ContentValues
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
@@ -21,10 +22,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     private val viewModel: PhotoSwipeViewModel by viewModels()
@@ -44,6 +48,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun App(viewModel: PhotoSwipeViewModel) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val requiredPermission = if (Build.VERSION.SDK_INT >= 33) {
         Manifest.permission.READ_MEDIA_IMAGES
     } else {
@@ -62,10 +67,11 @@ fun App(viewModel: PhotoSwipeViewModel) {
 
     LaunchedEffect(hasPermission) {
         if (hasPermission) {
-            viewModel.loadPhotos(context.applicationContext)
+            viewModel.loadHomeData()
         }
     }
 
+    // --- Trash flow (swipe left, confirmed in the Review screen) ---
     var lastSentToTrash by remember { mutableStateOf<List<Uri>>(emptyList()) }
     val trashLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartIntentSenderForResult()
@@ -82,22 +88,73 @@ fun App(viewModel: PhotoSwipeViewModel) {
         trashLauncher.launch(IntentSenderRequest.Builder(pendingIntent.intentSender).build())
     }
 
+    // --- Move-into-category flow (queued while swiping, flushed as one batch so there's
+    // only a single "allow modify" prompt instead of one per photo) ---
+    var lastMoveBatch by remember { mutableStateOf<List<PendingMove>>(emptyList()) }
+    val writeLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartIntentSenderForResult()
+    ) { result ->
+        val batch = lastMoveBatch
+        lastMoveBatch = emptyList()
+        if (result.resultCode == Activity.RESULT_OK) {
+            scope.launch(Dispatchers.IO) {
+                batch.forEach { move ->
+                    val values = ContentValues().apply {
+                        put(MediaStore.Images.Media.RELATIVE_PATH, move.bucket.relativePath)
+                    }
+                    runCatching { context.contentResolver.update(move.uri, values, null, null) }
+                }
+            }
+            viewModel.clearPendingMoves(batch)
+        }
+    }
+
+    fun flushPendingMoves() {
+        val batch = viewModel.pendingMoves.toList()
+        if (batch.isEmpty()) return
+        lastMoveBatch = batch
+        val pendingIntent = MediaStore.createWriteRequest(context.contentResolver, batch.map { it.uri })
+        writeLauncher.launch(IntentSenderRequest.Builder(pendingIntent.intentSender).build())
+    }
+
+    LaunchedEffect(viewModel.screen.value) {
+        val onFlushableScreen = viewModel.screen.value == AppScreen.DONE || viewModel.screen.value == AppScreen.HOME
+        if (onFlushableScreen && viewModel.pendingMoves.isNotEmpty()) {
+            flushPendingMoves()
+        }
+    }
+
     if (!hasPermission) {
         PermissionScreen(onRequestPermission = { permissionLauncher.launch(requiredPermission) })
         return
     }
 
     when (viewModel.screen.value) {
+        AppScreen.HOME -> HomeScreen(
+            onAllPhotos = { viewModel.selectAllPhotos() },
+            onChooseFolder = { viewModel.openFolderPicker() }
+        )
+        AppScreen.FOLDER_PICKER -> FolderPickerScreen(
+            buckets = viewModel.allBuckets,
+            onSelect = { bucket -> viewModel.selectFolder(bucket) },
+            onBack = { viewModel.goHome() }
+        )
         AppScreen.LOADING -> LoadingScreen()
-        AppScreen.NO_PHOTOS -> NoPhotosScreen()
+        AppScreen.NO_PHOTOS -> NoPhotosScreen(
+            filterActive = viewModel.showOnlyUnseen.value,
+            onShowAll = { viewModel.setShowOnlyUnseen(false) },
+            onHome = { viewModel.goHome() }
+        )
         AppScreen.SWIPING -> SwipeScreen(
             viewModel = viewModel,
-            onOpenReview = { viewModel.openReview() }
+            onOpenReview = { viewModel.openReview() },
+            onHome = { viewModel.goHome() }
         )
         AppScreen.DONE -> DoneScreen(
             pendingCount = viewModel.pendingDelete.size,
             onReview = { viewModel.openReview() },
-            onStartOver = { viewModel.loadPhotos(context.applicationContext) }
+            onStartOver = { viewModel.loadPhotos() },
+            onHome = { viewModel.goHome() }
         )
         AppScreen.REVIEW -> ReviewScreen(
             viewModel = viewModel,
