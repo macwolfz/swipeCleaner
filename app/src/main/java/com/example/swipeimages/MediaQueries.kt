@@ -30,6 +30,24 @@ fun queryImages(context: Context, bucketId: String?): List<Uri> {
     return result
 }
 
+data class ImageInfo(val uri: Uri, val sizeBytes: Long)
+
+fun queryAllImageInfo(context: Context): List<ImageInfo> {
+    val result = mutableListOf<ImageInfo>()
+    val collection = MediaStore.Images.Media.EXTERNAL_CONTENT_URI
+    val projection = arrayOf(MediaStore.Images.Media._ID, MediaStore.Images.Media.SIZE)
+
+    context.contentResolver.query(collection, projection, null, null, null)?.use { cursor ->
+        val idColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media._ID)
+        val sizeColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.SIZE)
+        while (cursor.moveToNext()) {
+            val uri = ContentUris.withAppendedId(collection, cursor.getLong(idColumn))
+            result.add(ImageInfo(uri, cursor.getLong(sizeColumn)))
+        }
+    }
+    return result
+}
+
 /** Distinct existing folders on the device, most populous first. */
 fun queryBuckets(context: Context): List<PhotoBucket> {
     data class Acc(val name: String, val path: String, var count: Int)

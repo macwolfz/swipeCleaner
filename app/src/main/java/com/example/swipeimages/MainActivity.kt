@@ -132,7 +132,8 @@ fun App(viewModel: PhotoSwipeViewModel) {
     when (viewModel.screen.value) {
         AppScreen.HOME -> HomeScreen(
             onAllPhotos = { viewModel.selectAllPhotos() },
-            onChooseFolder = { viewModel.openFolderPicker() }
+            onChooseFolder = { viewModel.openFolderPicker() },
+            onFindDuplicates = { viewModel.startDuplicateScan() }
         )
         AppScreen.FOLDER_PICKER -> FolderPickerScreen(
             buckets = viewModel.allBuckets,
@@ -152,14 +153,30 @@ fun App(viewModel: PhotoSwipeViewModel) {
         )
         AppScreen.DONE -> DoneScreen(
             pendingCount = viewModel.pendingDelete.size,
+            isDuplicateMode = viewModel.isDuplicateMode.value,
             onReview = { viewModel.openReview() },
-            onStartOver = { viewModel.loadPhotos() },
+            onStartOver = {
+                if (viewModel.isDuplicateMode.value) viewModel.startDuplicateScan() else viewModel.loadPhotos()
+            },
             onHome = { viewModel.goHome() }
         )
         AppScreen.REVIEW -> ReviewScreen(
             viewModel = viewModel,
             onClose = { viewModel.closeReview() },
             onConfirmDelete = { uris -> sendToTrash(uris) }
+        )
+        AppScreen.SCANNING_DUPLICATES -> DuplicateScanningScreen(
+            current = viewModel.scanProgress.value.first,
+            total = viewModel.scanProgress.value.second
+        )
+        AppScreen.NO_DUPLICATES -> NoDuplicatesScreen(
+            onHome = { viewModel.goHome() }
+        )
+        AppScreen.DUPLICATES_SUMMARY -> DuplicatesSummaryScreen(
+            groupCount = viewModel.duplicateGroupCount.value,
+            extraCount = viewModel.photos.size,
+            onStartReview = { viewModel.beginDuplicateReview() },
+            onHome = { viewModel.goHome() }
         )
     }
 }

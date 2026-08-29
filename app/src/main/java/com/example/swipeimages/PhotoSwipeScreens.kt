@@ -1,7 +1,9 @@
 package com.example.swipeimages
 
 import android.net.Uri
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -33,6 +36,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -81,13 +86,24 @@ fun NoPhotosScreen(filterActive: Boolean, onShowAll: () -> Unit, onHome: () -> U
 }
 
 @Composable
-fun DoneScreen(pendingCount: Int, onReview: () -> Unit, onStartOver: () -> Unit, onHome: () -> Unit) {
+fun DoneScreen(
+    pendingCount: Int,
+    isDuplicateMode: Boolean,
+    onReview: () -> Unit,
+    onStartOver: () -> Unit,
+    onHome: () -> Unit
+) {
     Column(
         modifier = Modifier.fillMaxSize().padding(32.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text("You've gone through all your photos!", fontWeight = FontWeight.Bold)
+        val heading = if (isDuplicateMode) {
+            "You've reviewed all the possible duplicates!"
+        } else {
+            "You've gone through all your photos!"
+        }
+        Text(heading, fontWeight = FontWeight.Bold)
         Spacer(modifier = Modifier.height(8.dp))
         Text("$pendingCount marked for deletion.")
         Spacer(modifier = Modifier.height(24.dp))
@@ -152,7 +168,10 @@ fun SwipeScreen(
         }
 
         Text(
-            text = viewModel.selectedBucket.value?.name ?: "All Photos",
+            text = when {
+                viewModel.isDuplicateMode.value -> "Possible Duplicates"
+                else -> viewModel.selectedBucket.value?.name ?: "All Photos"
+            },
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
             textAlign = TextAlign.Center,
             style = MaterialTheme.typography.bodySmall,
@@ -169,18 +188,20 @@ fun SwipeScreen(
             )
         }
 
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp)
-                .clickable { viewModel.setShowOnlyUnseen(!viewModel.showOnlyUnseen.value) },
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Checkbox(
-                checked = viewModel.showOnlyUnseen.value,
-                onCheckedChange = { viewModel.setShowOnlyUnseen(it) }
-            )
-            Text("Only show photos I haven't gone through yet")
+        if (!viewModel.isDuplicateMode.value) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp)
+                    .clickable { viewModel.setShowOnlyUnseen(!viewModel.showOnlyUnseen.value) },
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Checkbox(
+                    checked = viewModel.showOnlyUnseen.value,
+                    onCheckedChange = { viewModel.setShowOnlyUnseen(it) }
+                )
+                Text("Only show photos I haven't gone through yet")
+            }
         }
 
         Box(
@@ -219,6 +240,60 @@ fun SwipeScreen(
                     },
                     modifier = Modifier.fillMaxSize()
                 )
+
+                if (viewModel.isDuplicateMode.value) {
+                    val referenceUri = viewModel.duplicateReference[current]
+                    if (referenceUri != null) {
+                        var showLargePreview by remember(referenceUri) { mutableStateOf(false) }
+
+                        Column(
+                            modifier = Modifier
+                                .align(Alignment.TopEnd)
+                                .padding(28.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(Color.Black.copy(alpha = 0.55f))
+                                .padding(8.dp)
+                                .pointerInput(referenceUri) {
+                                    detectTapGestures(
+                                        onPress = {
+                                            showLargePreview = true
+                                            try {
+                                                awaitRelease()
+                                            } finally {
+                                                showLargePreview = false
+                                            }
+                                        }
+                                    )
+                                },
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Text("Similar to (hold)", color = Color.White, style = MaterialTheme.typography.labelSmall)
+                            Spacer(modifier = Modifier.height(4.dp))
+                            AsyncImage(
+                                model = referenceUri,
+                                contentDescription = null,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.size(64.dp).clip(RoundedCornerShape(8.dp))
+                            )
+                        }
+
+                        if (showLargePreview) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .background(Color.Black.copy(alpha = 0.85f)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                AsyncImage(
+                                    model = referenceUri,
+                                    contentDescription = null,
+                                    contentScale = ContentScale.Fit,
+                                    modifier = Modifier.fillMaxSize().padding(24.dp)
+                                )
+                            }
+                        }
+                    }
+                }
             }
         }
 

@@ -28,7 +28,8 @@ import androidx.compose.ui.unit.sp
 @Composable
 fun HomeScreen(
     onAllPhotos: () -> Unit,
-    onChooseFolder: () -> Unit
+    onChooseFolder: () -> Unit,
+    onFindDuplicates: () -> Unit
 ) {
     Box(modifier = Modifier.fillMaxSize()) {
         Image(
@@ -69,6 +70,15 @@ fun HomeScreen(
                 border = BorderStroke(1.dp, Color.White)
             ) {
                 Text("Choose a Folder")
+            }
+            Spacer(modifier = Modifier.height(16.dp))
+            OutlinedButton(
+                onClick = onFindDuplicates,
+                modifier = Modifier.fillMaxWidth().height(56.dp),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
+                border = BorderStroke(1.dp, Color.White)
+            ) {
+                Text("Find Duplicates")
             }
         }
     }
