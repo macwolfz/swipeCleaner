@@ -50,7 +50,7 @@ fun HomeScreen(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                text = "Ninja Darts:\n\n Switch darts to choose keep or del.",
+                text = "Ninja Darts:\n\nSwitch darts to choose keep or del.",
                 color = Color.White,
                 fontSize = 32.sp,
                 fontWeight = FontWeight.Bold

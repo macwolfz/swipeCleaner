@@ -7,7 +7,9 @@
 
     <application
         android:allowBackup="true"
-        android:label="Swipe Photos"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:label="Ninja Dartz"
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
         android:supportsRtl="true">
         <activity
