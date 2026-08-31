@@ -18,6 +18,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 
 /** Dialog to choose (up to 3) real device folders to pin as quick drop targets. */
@@ -32,10 +33,10 @@ fun CategoryConfigDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Choose up to 3 quick categories") },
+        title = { Text(stringResource(R.string.choose_up_to_3)) },
         text = {
             if (allBuckets.isEmpty()) {
-                Text("No folders found yet.")
+                Text(stringResource(R.string.no_folders_found_yet))
             } else {
                 LazyColumn(modifier = Modifier.heightIn(max = 400.dp)) {
                     items(allBuckets) { bucket ->
@@ -61,7 +62,7 @@ fun CategoryConfigDialog(
                             Column {
                                 Text(bucket.name)
                                 Text(
-                                    "${bucket.count} photos",
+                                    stringResource(R.string.photos_count, bucket.count),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -72,10 +73,10 @@ fun CategoryConfigDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = { onConfirm(selected.toList()) }) { Text("Save") }
+            TextButton(onClick = { onConfirm(selected.toList()) }) { Text(stringResource(R.string.save)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
         }
     )
 }
@@ -89,10 +90,10 @@ fun OtherCategoryPicker(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Move to which folder?") },
+        title = { Text(stringResource(R.string.move_to_which_folder)) },
         text = {
             if (buckets.isEmpty()) {
-                Text("No other folders found.")
+                Text(stringResource(R.string.no_other_folders))
             } else {
                 LazyColumn(modifier = Modifier.heightIn(max = 400.dp)) {
                     items(buckets) { bucket ->
@@ -104,7 +105,7 @@ fun OtherCategoryPicker(
                         ) {
                             Text(bucket.name)
                             Text(
-                                "${bucket.count} photos",
+                                stringResource(R.string.photos_count, bucket.count),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -115,7 +116,7 @@ fun OtherCategoryPicker(
         },
         confirmButton = {},
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
         }
     )
 }

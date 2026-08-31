@@ -23,6 +23,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
@@ -43,14 +44,14 @@ fun CategoryDropBar(
                 onClick = onEditClick,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
             ) {
-                Text("Choose your quick categories")
+                Text(stringResource(R.string.choose_quick_categories))
             }
         } else {
             Row(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
                 horizontalArrangement = Arrangement.End
             ) {
-                TextButton(onClick = onEditClick) { Text("Edit") }
+                TextButton(onClick = onEditClick) { Text(stringResource(R.string.edit)) }
             }
         }
 
@@ -67,7 +68,7 @@ fun CategoryDropBar(
                 )
             }
             CategoryChip(
-                label = "Other",
+                label = stringResource(R.string.other),
                 highlighted = hoveredId == OTHER_CATEGORY_ID,
                 modifier = Modifier.weight(1f),
                 onPositioned = { rect -> boundsMap[OTHER_CATEGORY_ID] = rect }

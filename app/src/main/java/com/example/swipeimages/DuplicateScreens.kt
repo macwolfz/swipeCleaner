@@ -16,6 +16,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
@@ -26,7 +27,7 @@ fun DuplicateScanningScreen(current: Int, total: Int) {
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text("Scanning for duplicates...", fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.scanning_duplicates), fontWeight = FontWeight.Bold)
         Spacer(modifier = Modifier.height(16.dp))
         val progress = if (total > 0) current / total.toFloat() else 0f
         LinearProgressIndicator(
@@ -34,7 +35,7 @@ fun DuplicateScanningScreen(current: Int, total: Int) {
             modifier = Modifier.fillMaxWidth()
         )
         Spacer(modifier = Modifier.height(8.dp))
-        Text("$current / $total photos")
+        Text(stringResource(R.string.scan_progress, current, total))
     }
 }
 
@@ -45,11 +46,11 @@ fun NoDuplicatesScreen(onHome: () -> Unit) {
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text("No obvious duplicates found!", fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.no_duplicates_title), fontWeight = FontWeight.Bold)
         Spacer(modifier = Modifier.height(8.dp))
-        Text("Your photo library looks clean.")
+        Text(stringResource(R.string.no_duplicates_body))
         Spacer(modifier = Modifier.height(24.dp))
-        TextButton(onClick = onHome) { Text("Back to Home") }
+        TextButton(onClick = onHome) { Text(stringResource(R.string.back_to_home)) }
     }
 }
 
@@ -65,21 +66,17 @@ fun DuplicatesSummaryScreen(
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text("Found $groupCount groups of similar photos", fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.duplicates_found_title, groupCount), fontWeight = FontWeight.Bold)
         Spacer(modifier = Modifier.height(8.dp))
-        Text(
-            "We kept the largest copy in each group automatically. " +
-                "Swipe through the other $extraCount to decide the rest — " +
-                "delete if it really is a duplicate, keep if it's not."
-        )
+        Text(stringResource(R.string.duplicates_found_body, extraCount))
         Spacer(modifier = Modifier.height(24.dp))
         Button(
             onClick = onStartReview,
             modifier = Modifier.fillMaxWidth().height(56.dp)
         ) {
-            Text("Start Reviewing")
+            Text(stringResource(R.string.start_reviewing))
         }
         Spacer(modifier = Modifier.height(12.dp))
-        OutlinedButton(onClick = onHome) { Text("Back to Home") }
+        OutlinedButton(onClick = onHome) { Text(stringResource(R.string.back_to_home)) }
     }
 }

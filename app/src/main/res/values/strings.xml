@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Ninja Dartz</string>
+
+    <!-- Home -->
+    <string name="home_tagline">Ninja Darts:\n\nSwitch darts to choose keep or del.</string>
+    <string name="home_all_photos">All Picz</string>
+    <string name="home_choose_folder">Choose a Folder</string>
+    <string name="home_find_duplicates">Find Duplicates</string>
+    <string name="home_language">Language</string>
+
+    <!-- Permission -->
+    <string name="permission_title">Swipe Photos needs access to your photos</string>
+    <string name="permission_body">This is only used to show your photos in the app. Nothing is uploaded anywhere.</string>
+    <string name="permission_grant">Grant access</string>
+
+    <!-- Loading -->
+    <string name="loading_photos">Loading photos…</string>
+
+    <!-- No photos -->
+    <string name="no_photos_seen_all">You\'ve already gone through all these photos.</string>
+    <string name="no_photos_show_all">Show all photos again</string>
+    <string name="no_photos_none_here">No photos found here.</string>
+    <string name="back_to_home">Back to Home</string>
+
+    <!-- Done -->
+    <string name="done_duplicates_heading">You\'ve reviewed all the possible duplicates!</string>
+    <string name="done_photos_heading">You\'ve gone through all your photos!</string>
+    <string name="done_marked_for_deletion">%1$d marked for deletion.</string>
+    <string name="done_review_and_delete">Review &amp; delete (%1$d)</string>
+    <string name="start_over">Start over</string>
+
+    <!-- Swipe screen -->
+    <string name="home_button">Home</string>
+    <string name="photos_left">%1$d left</string>
+    <string name="trash_count">Trash (%1$d)</string>
+    <string name="possible_duplicates">Possible Duplicates</string>
+    <string name="all_photos">All Photos</string>
+    <string name="queued_to_file">%1$d queued to file — you\'ll get one confirmation for all of them</string>
+    <string name="only_unseen">Only show photos I haven\'t gone through yet</string>
+    <string name="similar_to_hold">Similar to (hold)</string>
+    <string name="next_photo">Next</string>
+    <string name="swipe_delete">✕ Delete</string>
+    <string name="swipe_keep">✓ Keep</string>
+    <string name="label_keep">KEEP</string>
+    <string name="label_delete">DELETE</string>
+
+    <!-- Review / Trash -->
+    <string name="close">Close</string>
+    <string name="marked_for_deletion_count">%1$d marked for deletion</string>
+    <string name="nothing_marked">Nothing marked for deletion.</string>
+    <string name="move_to_trash">Move %1$d photos to Trash</string>
+
+    <!-- Duplicates -->
+    <string name="scanning_duplicates">Scanning for duplicates…</string>
+    <string name="scan_progress">%1$d / %2$d photos</string>
+    <string name="no_duplicates_title">No obvious duplicates found!</string>
+    <string name="no_duplicates_body">Your photo library looks clean.</string>
+    <string name="duplicates_found_title">Found %1$d groups of similar photos</string>
+    <string name="duplicates_found_body">We kept the largest copy in each group automatically. Swipe through the other %1$d to decide the rest — delete if it really is a duplicate, keep if it\'s not.</string>
+    <string name="start_reviewing">Start Reviewing</string>
+
+    <!-- Categories -->
+    <string name="choose_quick_categories">Choose your quick categories</string>
+    <string name="edit">Edit</string>
+    <string name="other">Other</string>
+    <string name="choose_up_to_3">Choose up to 3 quick categories</string>
+    <string name="no_folders_found_yet">No folders found yet.</string>
+    <string name="photos_count">%1$d photos</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="move_to_which_folder">Move to which folder?</string>
+    <string name="no_other_folders">No other folders found.</string>
+
+    <!-- Folder picker -->
+    <string name="back_arrow">&lt; Back</string>
+    <string name="choose_a_folder">Choose a folder</string>
+    <string name="no_folders_found">No folders found.</string>
+
+    <!-- Language dialog -->
+    <string name="language_title">Choose a language</string>
+    <string name="language_english">English</string>
+    <string name="language_spanish">Español</string>
+</resources>

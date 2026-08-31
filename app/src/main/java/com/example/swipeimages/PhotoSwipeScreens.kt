@@ -39,6 +39,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -51,18 +52,18 @@ fun PermissionScreen(onRequestPermission: () -> Unit) {
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text("Swipe Photos needs access to your photos", fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.permission_title), fontWeight = FontWeight.Bold)
         Spacer(modifier = Modifier.height(16.dp))
-        Text("This is only used to show your photos in the app. Nothing is uploaded anywhere.")
+        Text(stringResource(R.string.permission_body))
         Spacer(modifier = Modifier.height(24.dp))
-        Button(onClick = onRequestPermission) { Text("Grant access") }
+        Button(onClick = onRequestPermission) { Text(stringResource(R.string.permission_grant)) }
     }
 }
 
 @Composable
 fun LoadingScreen() {
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text("Loading photos...")
+        Text(stringResource(R.string.loading_photos))
     }
 }
 
@@ -74,14 +75,14 @@ fun NoPhotosScreen(filterActive: Boolean, onShowAll: () -> Unit, onHome: () -> U
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         if (filterActive) {
-            Text("You've already gone through all these photos.", fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.no_photos_seen_all), fontWeight = FontWeight.Bold)
             Spacer(modifier = Modifier.height(16.dp))
-            OutlinedButton(onClick = onShowAll) { Text("Show all photos again") }
+            OutlinedButton(onClick = onShowAll) { Text(stringResource(R.string.no_photos_show_all)) }
         } else {
-            Text("No photos found here.")
+            Text(stringResource(R.string.no_photos_none_here))
         }
         Spacer(modifier = Modifier.height(12.dp))
-        TextButton(onClick = onHome) { Text("Back to Home") }
+        TextButton(onClick = onHome) { Text(stringResource(R.string.back_to_home)) }
     }
 }
 
@@ -99,21 +100,21 @@ fun DoneScreen(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         val heading = if (isDuplicateMode) {
-            "You've reviewed all the possible duplicates!"
+            stringResource(R.string.done_duplicates_heading)
         } else {
-            "You've gone through all your photos!"
+            stringResource(R.string.done_photos_heading)
         }
         Text(heading, fontWeight = FontWeight.Bold)
         Spacer(modifier = Modifier.height(8.dp))
-        Text("$pendingCount marked for deletion.")
+        Text(stringResource(R.string.done_marked_for_deletion, pendingCount))
         Spacer(modifier = Modifier.height(24.dp))
         if (pendingCount > 0) {
-            Button(onClick = onReview) { Text("Review & delete ($pendingCount)") }
+            Button(onClick = onReview) { Text(stringResource(R.string.done_review_and_delete, pendingCount)) }
             Spacer(modifier = Modifier.height(12.dp))
         }
-        OutlinedButton(onClick = onStartOver) { Text("Start over") }
+        OutlinedButton(onClick = onStartOver) { Text(stringResource(R.string.start_over)) }
         Spacer(modifier = Modifier.height(12.dp))
-        TextButton(onClick = onHome) { Text("Back to Home") }
+        TextButton(onClick = onHome) { Text(stringResource(R.string.back_to_home)) }
     }
 }
 
@@ -160,17 +161,17 @@ fun SwipeScreen(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            TextButton(onClick = onHome) { Text("Home") }
-            Text("${viewModel.remainingCount} left")
+            TextButton(onClick = onHome) { Text(stringResource(R.string.home_button)) }
+            Text(stringResource(R.string.photos_left, viewModel.remainingCount))
             TextButton(onClick = onOpenReview) {
-                Text("Trash (${viewModel.pendingDelete.size})")
+                Text(stringResource(R.string.trash_count, viewModel.pendingDelete.size))
             }
         }
 
         Text(
             text = when {
-                viewModel.isDuplicateMode.value -> "Possible Duplicates"
-                else -> viewModel.selectedBucket.value?.name ?: "All Photos"
+                viewModel.isDuplicateMode.value -> stringResource(R.string.possible_duplicates)
+                else -> viewModel.selectedBucket.value?.name ?: stringResource(R.string.all_photos)
             },
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
             textAlign = TextAlign.Center,
@@ -180,7 +181,7 @@ fun SwipeScreen(
 
         if (viewModel.pendingMoves.isNotEmpty()) {
             Text(
-                text = "${viewModel.pendingMoves.size} queued to file — you'll get one confirmation for all of them",
+                text = stringResource(R.string.queued_to_file, viewModel.pendingMoves.size),
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
                 textAlign = TextAlign.Center,
                 style = MaterialTheme.typography.bodySmall,
@@ -200,7 +201,7 @@ fun SwipeScreen(
                     checked = viewModel.showOnlyUnseen.value,
                     onCheckedChange = { viewModel.setShowOnlyUnseen(it) }
                 )
-                Text("Only show photos I haven't gone through yet")
+                Text(stringResource(R.string.only_unseen))
             }
         }
 
@@ -241,6 +242,27 @@ fun SwipeScreen(
                     modifier = Modifier.fillMaxSize()
                 )
 
+                if (next != null) {
+                    Column(
+                        modifier = Modifier
+                            .align(Alignment.TopStart)
+                            .padding(28.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(Color.Black.copy(alpha = 0.55f))
+                            .padding(8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(stringResource(R.string.next_photo), color = Color.White, style = MaterialTheme.typography.labelSmall)
+                        Spacer(modifier = Modifier.height(4.dp))
+                        AsyncImage(
+                            model = next,
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.size(64.dp).clip(RoundedCornerShape(8.dp))
+                        )
+                    }
+                }
+
                 if (viewModel.isDuplicateMode.value) {
                     val referenceUri = viewModel.duplicateReference[current]
                     if (referenceUri != null) {
@@ -267,7 +289,7 @@ fun SwipeScreen(
                                 },
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            Text("Similar to (hold)", color = Color.White, style = MaterialTheme.typography.labelSmall)
+                            Text(stringResource(R.string.similar_to_hold), color = Color.White, style = MaterialTheme.typography.labelSmall)
                             Spacer(modifier = Modifier.height(4.dp))
                             AsyncImage(
                                 model = referenceUri,
@@ -302,10 +324,10 @@ fun SwipeScreen(
             horizontalArrangement = Arrangement.SpaceEvenly
         ) {
             OutlinedButton(onClick = { viewModel.markCurrentForDeletion() }) {
-                Text("✕ Delete")
+                Text(stringResource(R.string.swipe_delete))
             }
             Button(onClick = { viewModel.keepCurrent() }) {
-                Text("✓ Keep")
+                Text(stringResource(R.string.swipe_keep))
             }
         }
 
@@ -330,13 +352,13 @@ fun ReviewScreen(
             modifier = Modifier.fillMaxWidth().padding(16.dp),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            TextButton(onClick = onClose) { Text("Close") }
-            Text("${viewModel.pendingDelete.size} marked for deletion")
+            TextButton(onClick = onClose) { Text(stringResource(R.string.close)) }
+            Text(stringResource(R.string.marked_for_deletion_count, viewModel.pendingDelete.size))
         }
 
         if (viewModel.pendingDelete.isEmpty()) {
             Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                Text("Nothing marked for deletion.")
+                Text(stringResource(R.string.nothing_marked))
             }
         } else {
             LazyVerticalGrid(
@@ -371,7 +393,7 @@ fun ReviewScreen(
                 onClick = { onConfirmDelete(viewModel.pendingDelete.toList()) },
                 modifier = Modifier.fillMaxWidth().padding(16.dp)
             ) {
-                Text("Move ${viewModel.pendingDelete.size} photos to Trash")
+                Text(stringResource(R.string.move_to_trash, viewModel.pendingDelete.size))
             }
         }
     }

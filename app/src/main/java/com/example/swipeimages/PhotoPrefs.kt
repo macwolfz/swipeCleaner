@@ -5,6 +5,7 @@ import android.content.Context
 private const val PREFS_NAME = "swipe_images_prefs"
 private const val KEY_SEEN_IDS = "seen_ids"
 private const val KEY_PINNED_CATEGORIES = "pinned_categories"
+private const val KEY_LANGUAGE = "language"
 private const val ENTRY_DELIMITER = "|||"
 private const val FIELD_DELIMITER = "::"
 
@@ -43,5 +44,12 @@ object PhotoPrefs {
             listOf(bucket.id, bucket.name, bucket.relativePath, bucket.count.toString()).joinToString(FIELD_DELIMITER)
         }
         prefs(context).edit().putString(KEY_PINNED_CATEGORIES, raw).apply()
+    }
+
+    /** null means "follow the system language". */
+    fun getLanguage(context: Context): String? = prefs(context).getString(KEY_LANGUAGE, null)
+
+    fun setLanguage(context: Context, languageCode: String) {
+        prefs(context).edit().putString(KEY_LANGUAGE, languageCode).apply()
     }
 }

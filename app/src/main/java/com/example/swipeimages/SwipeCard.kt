@@ -30,6 +30,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -146,9 +147,9 @@ fun SwipeCard(
         val threshold = (widthPx * 0.33f).coerceAtLeast(1f)
         val fraction = (offsetX.value / threshold).coerceIn(-1f, 1f)
         if (fraction > 0.05f) {
-            SwipeLabel("KEEP", Color(0xFF2ECC71), fraction, Alignment.TopStart)
+            SwipeLabel(stringResource(R.string.label_keep), Color(0xFF2ECC71), fraction, Alignment.TopStart)
         } else if (fraction < -0.05f) {
-            SwipeLabel("DELETE", Color(0xFFE74C3C), -fraction, Alignment.TopEnd)
+            SwipeLabel(stringResource(R.string.label_delete), Color(0xFFE74C3C), -fraction, Alignment.TopEnd)
         }
     }
 }

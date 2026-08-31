@@ -18,6 +18,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
@@ -32,14 +33,14 @@ fun FolderPickerScreen(
             modifier = Modifier.fillMaxWidth().padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            TextButton(onClick = onBack) { Text("< Back") }
+            TextButton(onClick = onBack) { Text(stringResource(R.string.back_arrow)) }
             Spacer(modifier = Modifier.width(8.dp))
-            Text("Choose a folder", fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.choose_a_folder), fontWeight = FontWeight.Bold)
         }
 
         if (buckets.isEmpty()) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text("No folders found.")
+                Text(stringResource(R.string.no_folders_found))
             }
         } else {
             LazyColumn(modifier = Modifier.fillMaxWidth()) {

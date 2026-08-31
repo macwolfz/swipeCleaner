@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Ninja Dartz</string>
+
+    <!-- Home -->
+    <string name="home_tagline">Ninja Darts:\n\nLanza dardos para elegir guardar o borrar.</string>
+    <string name="home_all_photos">Todas las Fotos</string>
+    <string name="home_choose_folder">Elegir una Carpeta</string>
+    <string name="home_find_duplicates">Buscar Duplicados</string>
+    <string name="home_language">Idioma</string>
+
+    <!-- Permission -->
+    <string name="permission_title">Swipe Photos necesita acceso a tus fotos</string>
+    <string name="permission_body">Esto solo se usa para mostrar tus fotos en la app. No se sube nada a ningún lado.</string>
+    <string name="permission_grant">Conceder acceso</string>
+
+    <!-- Loading -->
+    <string name="loading_photos">Cargando fotos…</string>
+
+    <!-- No photos -->
+    <string name="no_photos_seen_all">Ya revisaste todas estas fotos.</string>
+    <string name="no_photos_show_all">Mostrar todas las fotos de nuevo</string>
+    <string name="no_photos_none_here">No se encontraron fotos aquí.</string>
+    <string name="back_to_home">Volver al Inicio</string>
+
+    <!-- Done -->
+    <string name="done_duplicates_heading">¡Revisaste todos los posibles duplicados!</string>
+    <string name="done_photos_heading">¡Revisaste todas tus fotos!</string>
+    <string name="done_marked_for_deletion">%1$d marcadas para eliminar.</string>
+    <string name="done_review_and_delete">Revisar y eliminar (%1$d)</string>
+    <string name="start_over">Empezar de nuevo</string>
+
+    <!-- Swipe screen -->
+    <string name="home_button">Inicio</string>
+    <string name="photos_left">%1$d restantes</string>
+    <string name="trash_count">Papelera (%1$d)</string>
+    <string name="possible_duplicates">Posibles Duplicados</string>
+    <string name="all_photos">Todas las Fotos</string>
+    <string name="queued_to_file">%1$d en cola para archivar — recibirás una sola confirmación para todas</string>
+    <string name="only_unseen">Mostrar solo las fotos que aún no revisé</string>
+    <string name="similar_to_hold">Similar a (mantener)</string>
+    <string name="next_photo">Siguiente</string>
+    <string name="swipe_delete">✕ Eliminar</string>
+    <string name="swipe_keep">✓ Guardar</string>
+    <string name="label_keep">GUARDAR</string>
+    <string name="label_delete">ELIMINAR</string>
+
+    <!-- Review / Trash -->
+    <string name="close">Cerrar</string>
+    <string name="marked_for_deletion_count">%1$d marcadas para eliminar</string>
+    <string name="nothing_marked">Nada marcado para eliminar.</string>
+    <string name="move_to_trash">Mover %1$d fotos a la Papelera</string>
+
+    <!-- Duplicates -->
+    <string name="scanning_duplicates">Buscando duplicados…</string>
+    <string name="scan_progress">%1$d / %2$d fotos</string>
+    <string name="no_duplicates_title">¡No se encontraron duplicados evidentes!</string>
+    <string name="no_duplicates_body">Tu galería de fotos se ve limpia.</string>
+    <string name="duplicates_found_title">Se encontraron %1$d grupos de fotos similares</string>
+    <string name="duplicates_found_body">Guardamos automáticamente la copia más grande de cada grupo. Desliza por las otras %1$d para decidir el resto: elimina si realmente es un duplicado, guarda si no lo es.</string>
+    <string name="start_reviewing">Empezar a Revisar</string>
+
+    <!-- Categories -->
+    <string name="choose_quick_categories">Elige tus categorías rápidas</string>
+    <string name="edit">Editar</string>
+    <string name="other">Otra</string>
+    <string name="choose_up_to_3">Elige hasta 3 categorías rápidas</string>
+    <string name="no_folders_found_yet">Aún no se encontraron carpetas.</string>
+    <string name="photos_count">%1$d fotos</string>
+    <string name="save">Guardar</string>
+    <string name="cancel">Cancelar</string>
+    <string name="move_to_which_folder">¿A qué carpeta mover?</string>
+    <string name="no_other_folders">No se encontraron otras carpetas.</string>
+
+    <!-- Folder picker -->
+    <string name="back_arrow">&lt; Atrás</string>
+    <string name="choose_a_folder">Elige una carpeta</string>
+    <string name="no_folders_found">No se encontraron carpetas.</string>
+
+    <!-- Language dialog -->
+    <string name="language_title">Elige un idioma</string>
+    <string name="language_english">English</string>
+    <string name="language_spanish">Español</string>
+</resources>

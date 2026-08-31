@@ -3,7 +3,9 @@ package com.example.swipeimages
 import android.Manifest
 import android.app.Activity
 import android.content.ContentValues
+import android.content.Context
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -29,9 +31,24 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import java.util.Locale
 
 class MainActivity : ComponentActivity() {
     private val viewModel: PhotoSwipeViewModel by viewModels()
+
+    override fun attachBaseContext(newBase: Context) {
+        val languageCode = PhotoPrefs.getLanguage(newBase)
+        val context = if (languageCode != null) applyLocale(newBase, languageCode) else newBase
+        super.attachBaseContext(context)
+    }
+
+    private fun applyLocale(context: Context, languageCode: String): Context {
+        val locale = Locale(languageCode)
+        Locale.setDefault(locale)
+        val config = Configuration(context.resources.configuration)
+        config.setLocale(locale)
+        return context.createConfigurationContext(config)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -48,7 +65,21 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun App(viewModel: PhotoSwipeViewModel) {
     val context = LocalContext.current
+    val activity = context as? Activity
     val scope = rememberCoroutineScope()
+
+    var showLanguageDialog by remember { mutableStateOf(false) }
+    if (showLanguageDialog) {
+        LanguageDialog(
+            onDismiss = { showLanguageDialog = false },
+            onSelect = { code ->
+                showLanguageDialog = false
+                PhotoPrefs.setLanguage(context, code)
+                activity?.recreate()
+            }
+        )
+    }
+
     val requiredPermission = if (Build.VERSION.SDK_INT >= 33) {
         Manifest.permission.READ_MEDIA_IMAGES
     } else {
@@ -133,7 +164,8 @@ fun App(viewModel: PhotoSwipeViewModel) {
         AppScreen.HOME -> HomeScreen(
             onAllPhotos = { viewModel.selectAllPhotos() },
             onChooseFolder = { viewModel.openFolderPicker() },
-            onFindDuplicates = { viewModel.startDuplicateScan() }
+            onFindDuplicates = { viewModel.startDuplicateScan() },
+            onOpenLanguage = { showLanguageDialog = true }
         )
         AppScreen.FOLDER_PICKER -> FolderPickerScreen(
             buckets = viewModel.allBuckets,
